@@ -1,0 +1,226 @@
+/* Money reads in the UI face with even-width figures, never a code face:
+   Caps numeric and mono roles fall back to the body font on Billing. */
+.billing {
+  --font-numeric: var(--font-sans);
+  --font-mono: var(--font-sans);
+  /* The one distance between Billing's cards, in both directions. */
+  --billing-gap: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--billing-gap);
+  font-variant-numeric: tabular-nums;
+}
+/* Two stacks on a wide page, every card its own height. On a narrow one the
+   cards share a single column. */
+.billing-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--billing-gap);
+}
+.billing-stack {
+  display: contents;
+}
+.billing-last {
+  order: 1;
+}
+@media (min-width: 64rem) {
+  .billing-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .billing-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--billing-gap);
+    min-width: 0;
+  }
+  .billing-last {
+    order: 0;
+  }
+}
+.billing .billing-summary-grid > * + * {
+  border-inline-start: var(--border) solid var(--stipe-linework);
+  border-radius: 0;
+  padding-inline-start: var(--spacing-md);
+}
+.billing [aria-label="Billing summary"] .caps-card-content {
+  gap: var(--spacing-xs);
+  padding-block: var(--spacing-md);
+}
+.billing .billing-summary-grid .stat {
+  padding: 0;
+}
+.billing .billing-summary-grid .stat-value {
+  display: flex;
+  align-items: center;
+  min-height: 2rem;
+  font-size: 1.625rem;
+}
+.billing .billing-stat-words {
+  font-size: var(--text-lg);
+}
+.billing-summary-note {
+  color: var(--stipe-fg-muted);
+  font-size: var(--text-xs);
+}
+.billing-card {
+  font-size: var(--text-xs);
+  display: flex;
+  flex-direction: column;
+}
+.billing-card > .tourtois-settings-group-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+.billing-card > .tourtois-settings-group-body > .caps-button {
+  align-self: start;
+}
+.billing-card [data-testid="billing-included-credit"] > p,
+.billing-card .caps-field label {
+  font-size: var(--text-xs);
+}
+/* Quiet actions line their words up with the card's text edge. */
+.billing-card
+  :is(.billing-actions, .billing-payment, .tourtois-settings-group-aside)
+  > .btn-ghost {
+  margin-inline: -9px;
+}
+.billing-card .list > .list-row.billing-row.billing-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  min-height: 2rem;
+  padding: 0;
+  font-size: var(--text-xs);
+}
+.billing-row-value {
+  text-align: end;
+}
+/* Stacked, a line breaks between phrases and never inside one. */
+@media (max-width: 39.99rem) {
+  .billing-card .list > .list-row.billing-row.billing-row-stacks {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .billing-row-stacks .billing-quiet {
+    white-space: nowrap;
+  }
+}
+/* Beside its figure a long name is cut, so the row keeps its one line. */
+@media (min-width: 40rem) {
+  .billing-row-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .billing-row-value {
+    flex: none;
+  }
+}
+.billing-quiet {
+  color: var(--stipe-fg-muted);
+  font-size: var(--text-xs);
+}
+.billing-table :is(th, td) {
+  height: 2rem;
+  padding: 0 var(--spacing-sm) 0 0;
+  font-size: var(--text-xs);
+}
+.billing-table time {
+  white-space: nowrap;
+}
+.billing-table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+.billing-top-up {
+  display: grid;
+  gap: var(--spacing-xs);
+  padding-top: var(--spacing-sm);
+  border-top: var(--border) solid var(--stipe-linework);
+}
+/* The field and its button are one box, as high as every Settings field. */
+.billing-top-up .caps-input-group > * {
+  height: 28px;
+  min-height: 0;
+}
+.billing-card .caps-form-body {
+  gap: var(--spacing-xs);
+}
+.billing-actions,
+.billing-payment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--spacing-sm);
+}
+.billing-actions {
+  justify-content: flex-end;
+}
+.billing-actions > p {
+  margin-inline-end: auto;
+}
+.billing-payment {
+  justify-content: space-between;
+}
+/* Explanations open flush with the card's text. */
+.billing-details > .caps-disclosure-trigger {
+  min-height: 2rem;
+  padding-inline: 0;
+}
+.billing-details > .caps-disclosure-panel {
+  display: grid;
+  gap: var(--spacing-sm);
+  margin: 0;
+  padding-inline: 0;
+  border: 0;
+}
+.billing-details h3 {
+  font-weight: 700;
+}
+.billing-details ul {
+  padding-inline-start: var(--spacing-lg);
+  list-style: disc;
+}
+.billing-card a:not(.caps-button) {
+  text-decoration: underline;
+}
+.billing-exact {
+  display: inline-flex;
+  vertical-align: middle;
+}
+/* Shorter than its row, whose rule would otherwise add a 33rd pixel. */
+.billing-exact > .caps-button {
+  height: 1.5rem;
+  min-height: 0;
+  padding-inline: 0;
+  font: inherit;
+}
+.billing-exact > .caps-popover {
+  inset-inline: auto 0;
+  width: max-content;
+  padding: var(--spacing-sm);
+}
+@media (pointer: coarse) {
+  .billing-details > .caps-disclosure-trigger {
+    min-height: var(--caps-touch-target);
+  }
+}
+
+/* The summary's facts side by side. */
+.billing .billing-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  /* A figure without a note keeps its line with its neighbours'. */
+  align-items: start;
+  gap: var(--spacing-sm);
+}
+/* A summary fact that is words, not a figure, may wrap. */
+.billing .billing-stat-words {
+  font-family: var(--font-sans);
+  white-space: normal;
+}
+.billing .billing-stat-note {
+  white-space: normal;
+}

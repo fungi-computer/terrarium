@@ -1,0 +1,43 @@
+minimumReleaseAgeExclude:
+  - "@fungi.computer/*"
+verifyDepsBeforeRun: false
+overrides:
+  mediabunny@1.66.7>@types/dom-webcodecs: 0.1.19
+  "@remotion/bundler@4.0.528>webpack": 5.113.0
+  "@types/react": 18.3.3
+  "@types/react-dom": 18.3.3
+  "@modelcontextprotocol/client>zod": 4.4.3
+  "@modelcontextprotocol/core>zod": 4.4.3
+  "@modelcontextprotocol/server>zod": 4.4.3
+  better-auth>zod: 4.4.3
+  "@better-auth/core>zod": 4.4.3
+  "@better-auth/oauth-provider>zod": 4.4.3
+  "@better-auth/mcp@1.7.2>@better-auth/oauth-provider": 1.7.2
+  "@effect/platform-node-shared": 4.0.2
+allowBuilds:
+  "@google/genai": false
+  "@mongodb-js/zstd": false
+  "@parcel/watcher": false
+  "@swc/core": false
+  better-sqlite3: true
+  bigint-buffer: false
+  bufferutil: false
+  bun: true
+  core-js: false
+  esbuild: true
+  exifreader: false
+  msgpackr-extract: false
+  msw: false
+  node-liblzma: false
+  node-llama-cpp: true
+  protobufjs: false
+  tree-sitter-go: true
+  tree-sitter-javascript: true
+  tree-sitter-python: true
+  tree-sitter-rust: true
+  tree-sitter-typescript: true
+  utf-8-validate: false
+  workerd: true
+patchedDependencies:
+  "@earendil-works/pi-ai@1.11.0": patches/@earendil-works__pi-ai@1.11.0.patch
+  isomorphic-git@1.42.2: patches/isomorphic-git@1.42.2.patch

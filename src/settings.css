@@ -1,0 +1,16 @@
+/* The Settings pages are Parakeet and Tourtois parts; this sheet carries
+   exactly the utilities those sources use. */
+@import "@fungi.computer/parakeet/tailwind.css";
+@import "@fungi.computer/tourtois/styles.css";
+@source "./";
+@source "../../tourtois/src";
+
+/* A phone's rows keep their switch at the end: a notice stays as wide as its
+   words, at the start, so it never lies over one. */
+@media (max-width: 600px) {
+  .caps-toaster[data-sonner-toaster] > [data-sonner-toast] {
+    right: auto;
+    width: fit-content;
+    max-width: calc(100% - 32px);
+  }
+}

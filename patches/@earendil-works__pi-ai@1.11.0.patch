@@ -1,0 +1,84 @@
+# Two upstream gaps left in pi-ai 1.11.0. Remove each with the first pi-ai release that fixes it.
+#
+# The Anthropic and pi-messages SSE readers release their reader without cancelling the body when
+# they stop early: pi-messages returns at its terminal `done` event, Anthropic throws on a bad or
+# error event. Anthropic also returns at message_stop (spore-v1-12). An open transport otherwise
+# holds the socket forever, one per turn
+# (spore-v1-07; runtimes/local/test/model-stream-sockets.bun.test.ts). Each reader now cancels in
+# its `finally`, as pi-ai's own Codex and Mistral readers already do.
+#
+# openai-responses never shows a stream's `error` event to onProviderStreamEvent: the OpenAI SDK
+# throws it first, and its code is lost. That is how a used-up ChatGPT subscription arrives. The
+# observer now gets the event before the error continues. Still missing in pi-ai 1.11.0
+# (packages/mule/test/provider-status.test.ts, "named SSE error event").
+diff --git a/dist/api/anthropic-messages.js b/dist/api/anthropic-messages.js
+--- a/dist/api/anthropic-messages.js
++++ b/dist/api/anthropic-messages.js
+@@ -424,7 +424,16 @@
+         yield* sse.end();
+     }
+     finally {
+-        reader.releaseLock();
++        // Stopping early (a terminal event, an error) must cancel the body, or a
++        // server that keeps the stream open holds the socket forever.
++        // An errored body rejects cancellation with its stored transport error.
++        // Release the lock on that path too, without replacing the error.
++        try {
++            await reader.cancel();
++        }
++        finally {
++            reader.releaseLock();
++        }
+     }
+ }
+ async function* iterateAnthropicEvents(response, signal) {
+@@ -449,6 +458,10 @@
+                 sawMessageEnd = true;
+             }
+             yield event;
++            // message_stop ends the reply, even if the gateway keeps HTTP open.
++            if (sawMessageEnd) {
++                return;
++            }
+         }
+         catch (error) {
+             const message = error instanceof Error ? error.message : String(error);
+diff --git a/dist/api/openai-responses.js b/dist/api/openai-responses.js
+--- a/dist/api/openai-responses.js
++++ b/dist/api/openai-responses.js
+@@ -160,6 +160,14 @@ export const stream = (model, context, options) => {
+                 serviceTier: options?.serviceTier,
+                 grammarToolInputProperties,
+                 applyServiceTierPricing: (usage, serviceTier) => applyServiceTierPricing(usage, serviceTier, model),
++            }).catch(async (error) => {
++                // The SDK throws a stream's error event instead of yielding it.
++                // Observers must see it here, or its code (a used-up ChatGPT
++                // subscription, for one) is lost.
++                if (error instanceof OpenAI.APIError && error.status === undefined && error.error !== undefined) {
++                    await options?.onProviderStreamEvent?.({ type: "error", error: error.error }, model);
++                }
++                throw error;
+             });
+             if (options?.signal?.aborted) {
+                 throw new Error("Request was aborted");
+diff --git a/dist/api/pi-messages.js b/dist/api/pi-messages.js
+--- a/dist/api/pi-messages.js
++++ b/dist/api/pi-messages.js
+@@ -209,7 +209,16 @@
+         }
+     }
+     finally {
+-        reader.releaseLock();
++        // Stopping early (a terminal event, an error) must cancel the body, or a
++        // server that keeps the stream open holds the socket forever.
++        // An errored body rejects cancellation with its stored transport error.
++        // Release the lock on that path too, without replacing the error.
++        try {
++            await reader.cancel();
++        }
++        finally {
++            reader.releaseLock();
++        }
+     }
+ }
+ function createErrorEvent(model, error, aborted) {
