@@ -3,7 +3,7 @@
 @import "@fungi.computer/parakeet/tailwind.css";
 @import "@fungi.computer/tourtois/styles.css";
 @source "./";
-@source "../../tourtois/src";
+@source "../node_modules/@fungi.computer/tourtois/dist";
 
 /* A phone's rows keep their switch at the end: a notice stays as wide as its
    words, at the start, so it never lies over one. */

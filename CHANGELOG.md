@@ -1,5 +1,17 @@
 # @fungi.computer/terrarium
 
+## 0.0.3
+
+### Patch Changes
+
+- Changes since 0.0.2:
+
+  - fix: install Settings in oyster try
+
+- Updated dependencies
+  - @fungi.computer/parakeet@0.30.1
+  - @fungi.computer/tourtois@0.51.2
+
 ## 0.0.2
 
 ### Patch Changes
