@@ -1,5 +1,12 @@
 # @fungi.computer/terrarium
 
+## 0.0.2
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/tourtois@0.51.1
+
 ## 0.0.1
 
 ### Patch Changes
