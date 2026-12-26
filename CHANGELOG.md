@@ -1,5 +1,25 @@
 # @fungi.computer/terrarium
 
+## 0.1.0
+
+### Minor Changes
+
+- Changes since 0.0.5:
+
+  - fix(settings): name no wallet and promise no credit to a paid seat
+  - feat(settings): link wallets from Billing in a Hub window
+  - feat(settings): holder Pro row in Billing
+  - fix(settings): finish the History line for an accepted invitation
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/agar@0.54.0
+  - @fungi.computer/tourtois@0.52.2
+  - @fungi.computer/agar-browser@0.5.4
+  - @fungi.computer/nacre@0.21.2
+  - @fungi.computer/parakeet@0.30.4
+
 ## 0.0.5
 
 ### Patch Changes

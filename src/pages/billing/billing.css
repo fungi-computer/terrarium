@@ -119,6 +119,10 @@
     flex: none;
   }
 }
+/* A status is one line elsewhere; here it is a sentence, and wraps. */
+.billing .billing-card .billing-holder-status {
+  white-space: normal;
+}
 .billing-quiet {
   color: var(--stipe-fg-muted);
   font-size: var(--text-xs);

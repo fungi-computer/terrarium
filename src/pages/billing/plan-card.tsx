@@ -11,6 +11,7 @@ import { useReplayKey } from "../shared/replay-key.js";
 import { useQuestion } from "../shared/use-question.js";
 import { useBillingQuestion } from "./use-billing-question.js";
 import { BillingCard, BillingDetails, BillingRow } from "./billing-card.js";
+import { HolderRow } from "./holder-row.js";
 import { centsMoney, units, usdOf } from "./money.js";
 import { PaymentMethod } from "./payment-method.js";
 import { billingKey } from "./queries.js";
@@ -315,6 +316,7 @@ export function PlanCard({
       ) : (
         <div className="billing-actions">{controls}</div>
       )}
+      <HolderRow />
       <BillingDetails summary="Plan details">
         <h3>Pro</h3>
         <p>

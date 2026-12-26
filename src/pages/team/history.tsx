@@ -23,7 +23,7 @@ const teamKindLabels = new Map([
   ["team.renamed", "renamed the Team"],
   ["invitation.created", "invited someone"],
   ["invitation.revoked", "revoked an invitation"],
-  ["invitation.accepted", "accepted an invitation for"],
+  ["invitation.accepted", "accepted an invitation"],
   ["membership.removed", "removed"],
   ["membership.left", "left the Team"],
   ["ownership.transferred", "transferred ownership to"],
