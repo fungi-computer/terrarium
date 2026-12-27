@@ -1,5 +1,21 @@
 # @fungi.computer/terrarium
 
+## 0.1.2
+
+### Patch Changes
+
+- Changes since 0.1.1:
+
+  - fix(hub): say whether a wallet link happened, and log each step
+
+- Updated dependencies
+  - @fungi.computer/parakeet@0.31.0
+  - @fungi.computer/tourtois@0.52.4
+  - @fungi.computer/agar@0.54.2
+  - @fungi.computer/agar-browser@0.5.6
+  - @fungi.computer/caps@0.28.1
+  - @fungi.computer/nacre@0.21.4
+
 ## 0.1.1
 
 ### Patch Changes
