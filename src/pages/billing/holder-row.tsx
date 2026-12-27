@@ -27,6 +27,7 @@ export function HolderRow() {
   const link = useBillingQuestion(
     billingActions.linkWallet,
     "The wallet window couldn't be opened",
+    "Wallet linked",
   );
   const failure = status.error;
   useEffect(() => {
