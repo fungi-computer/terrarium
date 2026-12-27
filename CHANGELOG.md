@@ -1,5 +1,26 @@
 # @fungi.computer/terrarium
 
+## 0.3.0
+
+### Minor Changes
+
+- Changes since 0.2.0:
+
+  - fix(hub): never let an App nobody chose take a job another App asks for
+  - fix(hub): give a job one holder that settings and calls agree on
+  - feat(apps): ask for the job an App does, not for our App by name
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.56.0
+  - @fungi.computer/nacre@0.22.0
+  - @fungi.computer/tourtois@0.53.1
+  - @fungi.computer/agar-browser@0.5.8
+  - @fungi.computer/parakeet@0.32.1
+
 ## 0.2.0
 
 ### Minor Changes

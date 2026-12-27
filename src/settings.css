@@ -14,3 +14,27 @@
     max-width: calc(100% - 32px);
   }
 }
+
+/* One job is one 32px row: its name, then the choice, at every width. */
+.tourtois-settings-role-list.list > .list-row.tourtois-settings-field-row {
+  min-height: 0;
+  padding-block: 0;
+}
+.tourtois-settings-role-list .caps-field[data-orientation="horizontal"] {
+  gap: 0;
+}
+.tourtois-settings-role-list .caps-field-row {
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-xs);
+}
+.tourtois-settings-role-list .caps-select-shell {
+  flex: 0 1 16rem;
+  min-width: 0;
+}
+.tourtois-settings-role-list .caps-select {
+  height: 30px;
+  min-height: 30px;
+}

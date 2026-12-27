@@ -1,4 +1,5 @@
 import {
+  addedAppRoles,
   defaultAppRoles,
   defaultsActions,
   type DefaultAppRole,
@@ -48,6 +49,21 @@ const roleLabels = {
   terminal: "Terminal",
   pages: "Pages",
   settings: "Settings",
+  repositories: "Repositories",
+  store: "Store",
+} as const satisfies Record<DefaultAppRole, string>;
+
+/** The mark a job shows while its App has none of its own, or nobody has it. */
+const roleIcons = {
+  inbox: "chat",
+  files: "inkcap",
+  media: "prints",
+  sessions: "chat",
+  terminal: "computer",
+  pages: "read",
+  settings: "settings",
+  repositories: "bonsai",
+  store: "browseBazaar",
 } as const satisfies Record<DefaultAppRole, string>;
 
 /**
@@ -85,8 +101,15 @@ export function DefaultApps({
       ) : (
         <>
           <SettingsGroup title="Team roles">
-            <DataList density="compact" aria-label="Team roles">
-              {defaultAppRoles.map((role) => (
+            <DataList
+              className="tourtois-settings-role-list"
+              density="compact"
+              aria-label="Team roles"
+            >
+              {[
+                ...defaultAppRoles,
+                ...(defaults.data.added ? addedAppRoles : []),
+              ].map((role) => (
                 <RoleRow
                   key={role}
                   role={role}
@@ -190,8 +213,9 @@ function RoleRow({
   const settings = useSettings();
   const label = roleLabels[role];
   const candidates = defaults.apps.filter((app) => app.roles.includes(role));
+  const chosen = { ...defaults.chosen, ...defaults.added };
   const selected = candidates.find(
-    ({ surfaceId }) => surfaceId === defaults.chosen[role],
+    ({ surfaceId }) => surfaceId === chosen[role],
   );
   return (
     <DataRow className="tourtois-settings-field-row">
@@ -200,7 +224,12 @@ function RoleRow({
         label={label}
         icon={(chosen) => {
           const app = candidates.find(({ surfaceId }) => surfaceId === chosen);
-          return <AppIcon roles={app?.roles ?? [role]} icon={app?.icon} />;
+          return (
+            <AppIcon
+              roles={app?.roles ?? [role]}
+              icon={app?.icon ?? roleIcons[role]}
+            />
+          );
         }}
         selected={selected?.surfaceId ?? ""}
         disabled={
@@ -209,11 +238,16 @@ function RoleRow({
         options={
           candidates.length === 0
             ? { "": "No App available" }
-            : Object.fromEntries(
-                candidates.map(({ surfaceId, name }) => [surfaceId, name]),
-              )
+            : {
+                // Without this a lone App reads as already chosen.
+                ...(selected === undefined && { "": "No App chosen" }),
+                ...Object.fromEntries(
+                  candidates.map(({ surfaceId, name }) => [surfaceId, name]),
+                ),
+              }
         }
         onChoose={async (surfaceId) => {
+          if (surfaceId === "") return { kept: null };
           try {
             await settings.run(defaultsActions.choose, { role, surfaceId });
           } catch (cause) {
