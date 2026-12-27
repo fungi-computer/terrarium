@@ -1,5 +1,27 @@
 # @fungi.computer/terrarium
 
+## 0.2.0
+
+### Minor Changes
+
+- Changes since 0.1.2:
+
+  - fix(hub): let only admins decide which code does a job for the Team
+  - fix(settings): move forking an app off the desktop into settings
+  - feat(invites): give no invite links for free for now
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.55.0
+  - @fungi.computer/nacre@0.21.5
+  - @fungi.computer/parakeet@0.32.0
+  - @fungi.computer/tourtois@0.53.0
+  - @fungi.computer/agar-browser@0.5.7
+
 ## 0.1.2
 
 ### Patch Changes

@@ -146,11 +146,11 @@ const saidNo = (cause: unknown) =>
   (cause.code === "publisher_missing" ||
     (cause.status < 500 && cause.status !== 408 && cause.status !== 429));
 
-/** Whether the host has said which Apps can be forked, and why not if not. */
+/** Whether the host has said which Apps can be copied, and why not if not. */
 export function ForkableState({
   query,
 }: Readonly<{ query: ComponentProps<typeof LoadState>["query"] }>) {
-  return <LoadState name="The Apps you can fork" query={query} />;
+  return <LoadState name="The Apps you can copy" query={query} />;
 }
 
 /** Copy the App into the Team. A lost answer repeats the same copy. */
@@ -194,13 +194,26 @@ function TeamCopy({
       notice.failed(`${name} wasn't copied`, cause);
     },
   });
+  const retryLabel = "Try the copy again";
+  const copyLabel =
+    replay.current !== null && !fork.isPending
+      ? retryLabel
+      : made.length > 0
+        ? "Make another copy"
+        : "Make my own copy";
   return (
     <div ref={group}>
       <SettingsGroup title="Team copy" padded>
         <p className="tourtois-settings-description">
-          Create a Team-owned copy of {name} with its own source repository.
-          Edit it in Team Git, then build and publish it in App releases.
+          Make a copy of {name} that your Team owns, with its own source
+          repository.{" "}
+          {settings.offers(appPermissionActions.copies)
+            ? "Edit it in Team Git, then build and publish it in App releases."
+            : "Ask an Agent to change it."}
         </p>
+        {!settings.offers(appPermissionActions.copies) && fork.data ? (
+          <CopyField fieldLabel="Repository" value={fork.data.repository} />
+        ) : null}
         {settings.offers(appPermissionActions.copies) ? (
           <LoadState name={`Your copies of ${name}`} query={copies} />
         ) : null}
@@ -231,17 +244,16 @@ function TeamCopy({
         <Button
           size="xs"
           variant="outline"
+          aria-label={
+            copyLabel === retryLabel ? undefined : `${copyLabel} of ${name}`
+          }
           loading={fork.isPending}
           disabled={fork.isPending}
           onClick={() => {
             fork.mutate();
           }}
         >
-          {replay.current !== null && !fork.isPending
-            ? "Retry fork"
-            : made.length > 0
-              ? `Fork another ${name}`
-              : `Fork ${name}`}
+          {copyLabel}
         </Button>
       </SettingsGroup>
     </div>

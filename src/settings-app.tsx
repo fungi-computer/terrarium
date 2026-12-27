@@ -203,9 +203,7 @@ function Pages({ app }: { app: AppRoot }) {
     [app],
   );
   const apps = useQuery(appsQuery(settings));
-  const forkable = useForkableApps(
-    location.category === "apps" && location.section === "fork",
-  );
+  const forkable = useForkableApps(location.category === "apps");
   const desktopSettings = useMemo(
     () => desktopSettingsOf(settings),
     [settings],
