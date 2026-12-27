@@ -66,8 +66,13 @@ const channelSentence = (entry: ChannelChange): string =>
 
 function adminSentence({ subject, what }: AdminChange): string {
   switch (what.kind) {
-    case "app-permissions":
-      return `changed what ${what.appName ?? what.appId} may do`;
+    case "app-permissions": {
+      const app = what.appName ?? what.appId;
+      if (what.change === "version")
+        return `changed which version of ${app} runs`;
+      if (what.change === "role") return `changed the default App to ${app}`;
+      return `changed what ${app} may do`;
+    }
     case "model-key-added":
       return `added the Team ${providerName(what.provider)} key “${what.label}”`;
     case "model-key-replaced":

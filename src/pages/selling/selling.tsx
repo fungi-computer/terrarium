@@ -230,11 +230,11 @@ function Overview({
               <SettingsEmpty
                 action={
                   <Button variant="outline" size="xs" onClick={onBrowseApps}>
-                    Fork an App
+                    Copy an App
                   </Button>
                 }
               >
-                No Apps of your own yet. Fork one, make it yours and publish it.
+                No Apps of your own yet. Copy one, make it yours and publish it.
                 Then list it here.
               </SettingsEmpty>
             ) : (

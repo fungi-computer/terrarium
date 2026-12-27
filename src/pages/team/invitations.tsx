@@ -80,7 +80,7 @@ function sayDelivery(delivery: Delivery, more = "") {
 
 // The same whether or not the address has an account.
 const noInviteWords =
-  "You have no invites left. If they already use Fungi they can join now; if they're new, they can join once you have an invite. Your account's Invites page says how to earn more.";
+  "You have no invites left. If they already use Fungi they can join now; if they're new, they can join once you have an invite. Your account's Invites page shows your invites.";
 
 /** These answers are final; after any other failure the same request is retried. */
 const final = (cause: unknown) =>
