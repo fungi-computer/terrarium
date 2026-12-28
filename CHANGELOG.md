@@ -1,5 +1,23 @@
 # @fungi.computer/terrarium
 
+## 0.4.0
+
+### Minor Changes
+
+- Changes since 0.3.3:
+
+  - fix(billing): keep the released plan field and price every step per tile
+  - feat(billing): raise the AI markup to 1.20 and publish actual prices
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/agar@0.58.0
+  - @fungi.computer/tourtois@0.54.3
+  - @fungi.computer/agar-browser@0.5.12
+  - @fungi.computer/nacre@0.22.4
+  - @fungi.computer/parakeet@0.33.3
+
 ## 0.3.3
 
 ### Patch Changes

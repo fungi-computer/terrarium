@@ -125,7 +125,7 @@ export function TeamDefault({ keys }: { keys: Vault["modelKeys"] }) {
           {byok ? "Your own keys" : "Fungi models"}
         </Badge>
       }
-      note="Fungi models are billed to the Team with the markup shown on the Billing page. Runs on your own keys are billed by the provider; Fungi records the usage and charges $0."
+      note="Fungi models are billed to the Team at their listed prices. Runs on your own keys are billed by the provider; Fungi records the usage and charges $0."
     >
       {source.data === undefined ? (
         <LoadState name="The Team default" query={source} />

@@ -303,12 +303,18 @@ export function CreditCard({
       {plan === undefined ? null : (
         <BillingDetails summary="Usage prices">
           <p>
-            Models, media and other metered use cost the provider price plus{" "}
-            {plan.pricing.usageMarkupPercent}%. A Computer has a fixed price an
-            hour for its size, which Shed shows when you make one. Some models
-            cost more for a very long prompt; the model picker shows both
-            prices. Usage spends included credit first, then purchased credit.
-            Your own model keys are never metered and never use credit.
+            Models, pictures, video, voice, search and browser time each have
+            their own price, and a Computer has a price an hour for its size.{" "}
+            <a
+              className="link"
+              href="https://fungi.computer/pricing"
+              target="_blank"
+              rel="noreferrer"
+            >
+              See all prices
+            </a>
+            . Usage spends included credit first, then purchased credit. Your
+            own model keys are never metered and never use credit.
           </p>
           <p>
             Hosted usage runs on purchased credit, invite credit or Pro&apos;s
