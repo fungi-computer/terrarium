@@ -1,5 +1,13 @@
 # @fungi.computer/terrarium
 
+## 0.4.3
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/tourtois@0.54.6
+  - @fungi.computer/parakeet@0.33.6
+
 ## 0.4.2
 
 ### Patch Changes
