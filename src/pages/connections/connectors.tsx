@@ -109,6 +109,7 @@ export function Connectors({
         <ConnectorAdd
           isOwner={isOwner}
           agents={agents}
+          agentUse={directory.data?.agentUse}
           agentsLoading={directory.isPending}
           agentsFailure={directory.error}
           oauthProviders={oauthProviders.data?.providers ?? []}

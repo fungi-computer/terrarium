@@ -40,6 +40,14 @@ export function connectionsPort({
     },
     tools: async (connectionId) =>
       (await run(connectionsActions.tools, { connectionId })).tools,
+    reads: async (connectionId) =>
+      (await run(connectionsActions.reads, { connectionId })).tools,
+    confirmReads: async (connectionId, names) => {
+      await run(connectionsActions.confirmReads, {
+        connectionId,
+        names: [...names],
+      });
+    },
     // APIs are edited on their own page below.
     editor: (connection) =>
       connection.kind === "openapi"

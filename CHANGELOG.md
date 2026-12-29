@@ -1,5 +1,24 @@
 # @fungi.computer/terrarium
 
+## 0.6.0
+
+### Minor Changes
+
+- Changes since 0.5.5:
+
+  - fix(connections): close the security review's gaps before Agents use them
+  - feat(hub): let agents only read through a team's connections
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.60.0
+  - @fungi.computer/tourtois@0.58.0
+  - @fungi.computer/agar-browser@0.6.6
+  - @fungi.computer/nacre@0.25.8
+  - @fungi.computer/parakeet@0.35.5
+
 ## 0.5.5
 
 ### Patch Changes

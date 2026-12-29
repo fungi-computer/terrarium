@@ -257,9 +257,12 @@ function AgentAppAccess({
         )
       }
       details={
-        (connector.requiresComputer && !connector.computerPolicyConfigured) ||
-        connector.status !== "available" ||
-        (showComputer && choices.length === 0) ? (
+        connector.levels.length === 0 ? (
+          <p>Agents cannot use connections yet.</p>
+        ) : (connector.requiresComputer &&
+            !connector.computerPolicyConfigured) ||
+          connector.status !== "available" ||
+          (showComputer && choices.length === 0) ? (
           <>
             {connector.requiresComputer &&
             !connector.computerPolicyConfigured ? (

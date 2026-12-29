@@ -267,11 +267,14 @@ export function ConnectorAdd({
   onCancel,
   onSaved,
   agents,
+  agentUse,
   agentsLoading = false,
   agentsFailure,
   oauthProviders = [],
 }: {
   agents: readonly AgentName[];
+  /** What Agents may do with a connection here; absent when nothing limits it. */
+  agentUse?: "off" | "read-only" | undefined;
   agentsLoading?: boolean;
   /** Why the Team's Agents could not be loaded; absent when they loaded. */
   agentsFailure?: Error | null;
@@ -827,56 +830,64 @@ export function ConnectorAdd({
             </p>
           </FieldSet>
           <FieldSet legend="Agents">
-            <>
-              {agentsLoading ? <p>Loading Agents…</p> : null}
-              {agentsFailure ? (
-                <p>
-                  {failed("Agents could not be loaded", agentsFailure)} You can
-                  grant access on the saved Connector.
-                </p>
-              ) : null}
-              {!agentsLoading && !agentsFailure && !agents.length ? (
-                <p>No Agents in this Team yet. You can grant access later.</p>
-              ) : null}
-              <DataList density="compact" aria-label="Connector Agent access">
-                {agents.map((agent) => (
-                  <ConnectorAccessRow
-                    key={agent.agentId}
-                    label={agent.name}
-                    icon={<Sigil name="agent" />}
-                    groupLabel={agent.name}
-                    controls={
-                      <Select
-                        aria-label={`${agent.name} Connector access`}
-                        value={agentLevels[agent.agentId] ?? "none"}
-                        onChange={(event) => {
-                          const level = z
-                            .enum(["none", "read", "write"])
-                            .parse(event.currentTarget.value);
-                          setAgentLevels((current) => ({
-                            ...current,
-                            [agent.agentId]: level,
-                          }));
-                        }}
-                      >
-                        <option value="none">No access</option>
-                        <option value="read">Read</option>
-                        {preview.operations.some(
-                          (op) =>
-                            op.status === "supported" &&
-                            op.effect === "write" &&
-                            selected.includes(
-                              JSON.stringify([op.method, op.path]),
-                            ),
-                        ) ? (
-                          <option value="write">Read + write</option>
-                        ) : null}
-                      </Select>
-                    }
-                  />
-                ))}
-              </DataList>
-            </>
+            {agentUse === "off" ? (
+              <p>Agents cannot use connections yet.</p>
+            ) : (
+              <>
+                {agentUse === "read-only" ? (
+                  <p>Connections are read-only for now.</p>
+                ) : null}
+                {agentsLoading ? <p>Loading Agents…</p> : null}
+                {agentsFailure ? (
+                  <p>
+                    {failed("Agents could not be loaded", agentsFailure)} You
+                    can grant access on the saved Connector.
+                  </p>
+                ) : null}
+                {!agentsLoading && !agentsFailure && !agents.length ? (
+                  <p>No Agents in this Team yet. You can grant access later.</p>
+                ) : null}
+                <DataList density="compact" aria-label="Connector Agent access">
+                  {agents.map((agent) => (
+                    <ConnectorAccessRow
+                      key={agent.agentId}
+                      label={agent.name}
+                      icon={<Sigil name="agent" />}
+                      groupLabel={agent.name}
+                      controls={
+                        <Select
+                          aria-label={`${agent.name} Connector access`}
+                          value={agentLevels[agent.agentId] ?? "none"}
+                          onChange={(event) => {
+                            const level = z
+                              .enum(["none", "read", "write"])
+                              .parse(event.currentTarget.value);
+                            setAgentLevels((current) => ({
+                              ...current,
+                              [agent.agentId]: level,
+                            }));
+                          }}
+                        >
+                          <option value="none">No access</option>
+                          <option value="read">Read</option>
+                          {agentUse === undefined &&
+                          preview.operations.some(
+                            (op) =>
+                              op.status === "supported" &&
+                              op.effect === "write" &&
+                              selected.includes(
+                                JSON.stringify([op.method, op.path]),
+                              ),
+                          ) ? (
+                            <option value="write">Read + write</option>
+                          ) : null}
+                        </Select>
+                      }
+                    />
+                  ))}
+                </DataList>
+              </>
+            )}
           </FieldSet>
         </>
       ) : null}
