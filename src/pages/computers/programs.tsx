@@ -37,6 +37,14 @@ const changed = {
   restart: "restarted",
   remove: "removed",
 } as const satisfies Record<Change, string>;
+const notStopped = {
+  unreachable: "the Computer could not be reached",
+  refused: "the service manager refused to stop it",
+  missing: "the service manager could not find it",
+  timeout: "the service manager did not answer in time",
+  stuck: "it kept running after being killed",
+  other: "of our bug",
+} as const;
 
 /**
  * The programs that start whenever this Computer wakes. The list is read once
@@ -66,8 +74,16 @@ export function Programs({
   const change = useMutation({
     mutationFn: (input: { name: string; change: Change }) =>
       settings.run(computersActions.changeProgram, { computerId, ...input }),
-    onSuccess: (_result, input) => {
-      notice.done(`${input.name} ${changed[input.change]}.`);
+    onSuccess: (result, input) => {
+      const still = result.stillRunning;
+      if (still === undefined) {
+        notice.done(`${input.name} ${changed[input.change]}.`);
+        return;
+      }
+      const ref = still.ref === undefined ? "" : ` (ref ${still.ref})`;
+      notice.unknown(
+        `${input.name} is removed from the list, but its running copy may keep running or restart until ${computer.name} next restarts, because ${notStopped[still.reason]}${ref}.`,
+      );
     },
     onError: (cause, input) => {
       notice.failed(`${input.name} wasn't ${changed[input.change]}`, cause);
