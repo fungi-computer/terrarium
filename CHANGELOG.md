@@ -1,5 +1,24 @@
 # @fungi.computer/terrarium
 
+## 0.5.0
+
+### Minor Changes
+
+- Changes since 0.4.6:
+
+  - fix(landing): keep the published legal version lines
+  - feat(billing): call the Pro plan Microdose
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/caps@0.30.0
+  - @fungi.computer/parakeet@0.34.3
+  - @fungi.computer/tourtois@0.56.2
+  - @fungi.computer/agar-browser@0.6.0
+  - @fungi.computer/nacre@0.25.2
+
 ## 0.4.6
 
 ### Patch Changes

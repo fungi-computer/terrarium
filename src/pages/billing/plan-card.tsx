@@ -21,13 +21,13 @@ export type Plan = z.output<typeof billingActions.plan.output>;
 export type Subscription = z.output<typeof billingActions.subscription.output>;
 export type Availability = z.output<typeof billingActions.availability.output>;
 
-const planNames = { free: "Pay as you go", pro: "Pro" } as const;
+const planNames = { free: "Pay as you go", pro: "Microdose" } as const;
 
 /** What a number of seats costs each month. */
 const seatsCost = (plan: Plan, seats: number): string =>
   centsMoney(usdOf(units(plan.pricing.seatUsd) * BigInt(seats)));
 
-/** Pro is paused because Stripe could not take its payment. */
+/** Microdose is paused because Stripe could not take its payment. */
 export function proPaymentFailed(subscription: Subscription): boolean {
   return (
     subscription?.status === "past_due" ||
@@ -36,7 +36,7 @@ export function proPaymentFailed(subscription: Subscription): boolean {
   );
 }
 
-/** Still charged at an earlier price of Pro, which no longer gives Pro. */
+/** Still charged at an earlier price, which no longer gives the plan. */
 const atOlderPrice = (subscription: Subscription): boolean =>
   subscription !== null &&
   subscription.atOlderPrice === true &&
@@ -79,7 +79,7 @@ export function PlanControls({
     );
   };
   const keep = useQuestion(billingActions.keepPro, {
-    failed: "Pro couldn't be kept",
+    failed: "Microdose couldn't be kept",
     onClosed: async (answer) => {
       if (answer?.outcome === "done") renews(false);
       else await cache.invalidateQueries({ queryKey: billingKey() });
@@ -102,7 +102,7 @@ export function PlanControls({
       renews(true);
     },
     onError: (error) => {
-      notice.failed("Pro couldn't be cancelled", error);
+      notice.failed("Microdose couldn't be cancelled", error);
     },
   });
   if (subscription === null || subscriptionEnded(subscription)) {
@@ -118,7 +118,7 @@ export function PlanControls({
       >
         {plan.coveredSeats > 0
           ? `Add ${seats === 1 ? "a seat" : plural(seats, "seat")}`
-          : `Upgrade to Pro · ${plural(seats, "seat")}`}{" "}
+          : `Upgrade to Microdose · ${plural(seats, "seat")}`}{" "}
         · {seatsCost(plan, seats)}/month
       </Button>
     ) : (
@@ -143,7 +143,7 @@ export function PlanControls({
           keep.mutate({});
         }}
       >
-        Keep Pro
+        Keep Microdose
       </Button>
     ) : null;
   return (
@@ -155,8 +155,8 @@ export function PlanControls({
           {atOlderPrice(subscription)
             ? "Cancelling stops the charges at the end of the paid period."
             : plan.coveredSeats > 0
-              ? "Cancelling stops the charges. Pro stays on from your token holding."
-              : "Cancelling keeps Pro until the end of the paid period."}
+              ? "Cancelling stops the charges. Microdose stays on from your token holding."
+              : "Cancelling keeps Microdose until the end of the paid period."}
         </p>
       )}
       {/* The Terms name this action; the two change together. */}
@@ -195,7 +195,7 @@ function HeldSeat({ plan }: { plan: Plan }) {
         The owner&apos;s token holding already covers their seat, so this Team
         pays for a seat it doesn&apos;t need yet.{" "}
         {plan.members === 1
-          ? "Keep it for your next member, or cancel the subscription and Pro stays."
+          ? "Keep it for your next member, or cancel the subscription and Microdose stays."
           : "The subscription is being lowered by one seat."}
       </p>
     );
@@ -243,9 +243,9 @@ export function PlanCard({
     <BillingCard
       title={`Plan · ${
         heldAlone
-          ? "Pro, from a token holding"
+          ? "Microdose, from a token holding"
           : failed
-            ? "Pro, payment failed"
+            ? "Microdose, payment failed"
             : planNames[plan.plan]
       }`}
     >
@@ -271,7 +271,7 @@ export function PlanCard({
       ) : null}
       {held && failed ? (
         <p role="alert">
-          Your Pro payment didn&apos;t go through, so your paid seats are
+          Your Microdose payment didn&apos;t go through, so your paid seats are
           paused. Your token holding still covers the owner&apos;s seat; update
           the card below to bring the others back.
         </p>
@@ -279,29 +279,29 @@ export function PlanCard({
       {older && subscription !== null ? (
         <p role="status">
           {subscription.cancelAtPeriodEnd
-            ? `Your Pro plan at an earlier price ends on ${longDay.format(subscription.currentPeriodEnd)}. After that you can upgrade to Pro again.`
-            : "Your Pro plan is at an earlier price. It is still charged and no longer gives Pro. Cancel it, then upgrade again once it ends."}
+            ? `Your plan at an earlier price ends on ${longDay.format(subscription.currentPeriodEnd)}. After that you can upgrade to Microdose.`
+            : "Your plan is at an earlier price. It is still charged and no longer gives Microdose. Cancel it, then upgrade again once it ends."}
         </p>
       ) : failed && !held ? (
         <p role="alert">
           {subscription?.status === "past_due"
-            ? "Your Pro payment didn't go through. Stripe will try again. "
+            ? "Your Microdose payment didn't go through. Stripe will try again. "
             : subscription?.status === "unpaid"
-              ? "Your Pro payment didn't go through, and Stripe has stopped trying. "
-              : "Your first Pro payment hasn't gone through. "}
-          Until it does, Pro is paused and adds no included credit. Purchased
-          credit still works.
+              ? "Your Microdose payment didn't go through, and Stripe has stopped trying. "
+              : "Your first Microdose payment hasn't gone through. "}
+          Until it does, Microdose is paused and adds no included credit.
+          Purchased credit still works.
         </p>
       ) : held && subscription?.cancelAtPeriodEnd ? (
         <p role="status">
           Your subscription ends {longDay.format(subscription.currentPeriodEnd)}
-          . Pro stays on, from your token holding
+          . Microdose stays on, from your token holding
           {plan.members > 1 ? ", which covers one seat" : ""}.
         </p>
       ) : pro && subscription?.cancelAtPeriodEnd ? (
         <p role="status">
-          Pro until {longDay.format(subscription.currentPeriodEnd)}. After that,
-          this Team pays as it goes.
+          Microdose until {longDay.format(subscription.currentPeriodEnd)}. After
+          that, this Team pays as it goes.
         </p>
       ) : pro && !heldAlone && plan.paidSeats !== expectedSeats ? (
         <p role="status">
@@ -318,7 +318,7 @@ export function PlanCard({
       )}
       <HolderRow />
       <BillingDetails summary="Plan details">
-        <h3>Pro</h3>
+        <h3>Microdose</h3>
         <p>
           {centsMoney(pricing.seatUsd)} per seat per month. Seats follow your
           Team&apos;s members.
@@ -371,7 +371,7 @@ export function nextCharge(
     return {
       words: true,
       value: "Payment failed",
-      description: "Update the card for Pro",
+      description: "Update the card for Microdose",
     };
   if (current === null || subscriptionEnded(current))
     return { words: true, value: "None", description: "No monthly fee" };
@@ -379,7 +379,7 @@ export function nextCharge(
     return {
       words: true,
       value: longDay.format(current.currentPeriodEnd),
-      description: "Pro at an earlier price",
+      description: "A plan at an earlier price",
     };
   if (current.cancelAtPeriodEnd)
     return {
@@ -388,7 +388,7 @@ export function nextCharge(
       description:
         plan.data.plan !== "pro"
           ? "No monthly fee"
-          : `${plan.data.coveredSeats > 0 ? "Subscription" : "Pro"} ends ${longDay.format(current.currentPeriodEnd)}`,
+          : `${plan.data.coveredSeats > 0 ? "Subscription" : "Microdose"} ends ${longDay.format(current.currentPeriodEnd)}`,
     };
   return {
     words: true,

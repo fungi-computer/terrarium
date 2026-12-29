@@ -317,9 +317,9 @@ export function CreditCard({
             own model keys are never metered and never use credit.
           </p>
           <p>
-            Hosted usage runs on purchased credit, invite credit or Pro&apos;s
-            included credit. Model calls on your own key don&apos;t spend Team
-            credit.
+            Hosted usage runs on purchased credit, invite credit or your
+            plan&apos;s included credit. Model calls on your own key don&apos;t
+            spend Team credit.
           </p>
         </BillingDetails>
       )}

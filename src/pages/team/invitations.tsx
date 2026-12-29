@@ -95,7 +95,7 @@ export type FullPlan = Readonly<{
   detail?: string;
   /** What the person here can do about it. */
   next: "upgrade" | "billing" | "nothing";
-  /** What the upgrade button says, where "Upgrade to Pro" is not it. */
+  /** What the upgrade button says, where "Start a plan" is not it. */
   action?: string;
   /** Reads the plan again, where a read of it failed. */
   retry?: () => void;
@@ -129,10 +129,10 @@ export function useFullPlan(): FullPlan | null {
       settings.run(billingActions.availability, {}, { signal }),
     enabled: full,
   });
-  // Pro is the largest plan, so Billing has nothing to offer here.
+  // A paid plan holds the most people, so Billing has nothing to offer here.
   if (crowded?.plan === "pro" && !heldAlone)
     return {
-      title: `Your Team is full: Pro has room for ${String(crowded.memberLimit)} people.`,
+      title: `Your Team is full: your plan has room for ${String(crowded.memberLimit)} people.`,
       detail: `Remove somebody to invite someone else, or write to ${supportAddress} for more room.`,
       next: "nothing",
     };
@@ -142,15 +142,15 @@ export function useFullPlan(): FullPlan | null {
     : "Pay as you go is for one person.";
   const toInvite = heldAlone
     ? `Add a seat for ${centsMoney(crowded.pricing.seatUsd)} a month`
-    : "Upgrade to Pro";
+    : "Start a plan";
   const owner = settings.offers(billingActions.upgrade);
   const current = subscription.data;
-  // A Team whose Pro payment failed has Pro already, and needs a card.
+  // A Team whose plan payment failed has a plan already, and needs a card.
   if (current !== undefined && proPaymentFailed(current))
     return {
       title: heldAlone
-        ? "Your Pro payment didn't go through, so your paid seats are paused."
-        : "Pro is paused: its payment failed.",
+        ? "Your plan payment didn't go through, so your paid seats are paused."
+        : "Your plan is paused: its payment failed.",
       detail: heldAlone
         ? `Your token holding still covers the owner's seat; ${owner ? "" : "the Team owner can "}update the card to invite people again.`
         : owner
@@ -165,7 +165,7 @@ export function useFullPlan(): FullPlan | null {
       title,
       detail: heldAlone
         ? `The Team owner can add a seat for ${centsMoney(crowded.pricing.seatUsd)} a month to invite people.`
-        : "The Team owner can upgrade to Pro to invite people.",
+        : "The Team owner can start a plan to invite people.",
       next: "nothing",
     };
   // A read that failed says nothing about room, so it is not told as that.
@@ -236,7 +236,7 @@ export function NoRoomToInvite({
                 upgrade.mutate({});
               }}
             >
-              {action ?? "Upgrade to Pro"}
+              {action ?? "Start a plan"}
             </Button>
           ) : next === "billing" ? (
             <Button size="xs" variant="primary" onClick={onBilling}>

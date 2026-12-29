@@ -34,7 +34,7 @@ function roomLine(
   pro: boolean,
 ): string {
   if (used > limit)
-    return `${String(used)} Sites online. Your plan includes ${String(included)}${fromPacks > 0 ? ` and your packs ${String(fromPacks)}` : ""}, so you can't add new ones until you get ${pro ? "a pack" : "Pro or a pack"}.`;
+    return `${String(used)} Sites online. Your plan includes ${String(included)}${fromPacks > 0 ? ` and your packs ${String(fromPacks)}` : ""}, so you can't add new ones until you get ${pro ? "a pack" : "a plan or a pack"}.`;
   const parts = [`${String(included)} with your plan`];
   if (fromPacks > 0) parts.push(`${String(fromPacks)} from packs`);
   if (ownDomains > 0) parts.push(`${String(ownDomains)} with own domains`);

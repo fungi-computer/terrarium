@@ -44,12 +44,12 @@ type Grants = readonly Readonly<{
 
 /**
  * Whose included credit a line added. Billing lists every grant but what paid
- * seats bring, so one it doesn't list is Pro's.
+ * seats bring, so one it doesn't list is the plan's.
  */
 function includedName(id: string, grants: Grants | undefined): string {
   if (grants === undefined) return transactionKinds.included_credit.label;
   const grant = grants.find((grant) => id === `included:${grant.id}`);
-  return grant === undefined ? "Pro credit" : grantNames[grant.source];
+  return grant === undefined ? "Plan credit" : grantNames[grant.source];
 }
 
 /** What it is and, where known, what it went to, the first two by name. */

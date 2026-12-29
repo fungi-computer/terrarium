@@ -186,7 +186,7 @@ export function CreditRows({ included }: { included: Included }) {
               stacks
               label={
                 <Label
-                  name="Pro credit"
+                  name="Plan credit"
                   when={
                     plan?.status !== "active"
                       ? null
