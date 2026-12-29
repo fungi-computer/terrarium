@@ -1,5 +1,18 @@
 # @fungi.computer/terrarium
 
+## 0.4.6
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/caps@0.29.1
+  - @fungi.computer/parakeet@0.34.2
+  - @fungi.computer/tourtois@0.56.1
+  - @fungi.computer/agar-browser@0.6.0
+  - @fungi.computer/nacre@0.25.1
+
 ## 0.4.5
 
 ### Patch Changes
