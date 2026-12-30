@@ -22,7 +22,7 @@ import { useState } from "react";
 import { useSettings } from "../../settings.js";
 import { LoadState } from "../shared/load-state.js";
 import { notice } from "../shared/notice.js";
-import { MissingSteps, StepRow } from "./step-row.js";
+import { MissingSteps, StepRow, TakenOffRow } from "./step-row.js";
 import { SellApp } from "./sell-app.js";
 import {
   sellableAppsQuery,
@@ -243,23 +243,12 @@ function Overview({
                   (step) => step.appId === app.appId,
                 ) ? null : app.listing?.status === "unlisted" &&
                   !app.listing.removedByModeration ? (
-                  <SettingsRow
+                  <TakenOffRow
                     key={app.appId}
-                    icon={<AppIcon roles={app.roles} icon={app.icon} />}
-                    title={app.name}
-                    detail="Taken off the Bazaar"
-                    end={
-                      <Button
-                        size="xs"
-                        variant="outline"
-                        aria-label={`Put ${app.name} back`}
-                        onClick={() => {
-                          onSelectApp(app);
-                        }}
-                      >
-                        Put back
-                      </Button>
-                    }
+                    app={app}
+                    onPutBack={() => {
+                      onSelectApp(app);
+                    }}
                   />
                 ) : (
                   <DataRow key={app.appId} className="p-0">

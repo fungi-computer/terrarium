@@ -199,7 +199,10 @@ function Pages({ app }: { app: AppRoot }) {
   });
   // Unsaved changes keep the window open until the person decides.
   useEffect(
-    () => app.window.onBeforeClose(() => shown.current?.requestClose() ?? true),
+    () =>
+      app.window.onBeforeClose(
+        (mode) => shown.current?.requestClose(mode) ?? true,
+      ),
     [app],
   );
   const apps = useQuery(appsQuery(settings));

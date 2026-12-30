@@ -1,5 +1,27 @@
 # @fungi.computer/terrarium
 
+## 0.6.3
+
+### Patch Changes
+
+- Changes since 0.6.2:
+
+  - fix(settings): keep taken-off Apps in compact Selling rows
+  - fix(agar): keep busy windows and unsaved work open silently on polls
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar-browser@0.6.8
+  - @fungi.computer/agar@0.61.1
+  - @fungi.computer/caps@0.30.3
+  - @fungi.computer/nacre@0.25.11
+  - @fungi.computer/parakeet@0.37.0
+  - @fungi.computer/tourtois@0.58.3
+
 ## 0.6.2
 
 ### Patch Changes
