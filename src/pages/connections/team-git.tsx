@@ -55,30 +55,43 @@ function presetOf(operations: readonly Operation[]) {
 }
 
 type Draft = Readonly<{
+  canonicalWrite?: boolean | undefined;
   operations: readonly Operation[];
   repositories: GitGrant["repositories"];
 }>;
 const uncertainMessage =
   "Status uncertain. Refresh and review before saving again.";
+const sameSelection = (left: readonly string[], right: readonly string[]) =>
+  left.length > 0 &&
+  left.length === right.length &&
+  left.every((name) => right.includes(name));
 const editorValues = (grant: Draft | undefined) => ({
+  // The confirmation belongs to these names, not whatever is checked later.
+  confirmedNames:
+    grant?.canonicalWrite === true &&
+    grant.repositories.kind === "selected-repositories"
+      ? [...grant.repositories.names]
+      : [],
   operations: (grant?.operations ?? []).filter(
     (operation) => operation !== "git.team.apps",
   ),
   publishApps: grant?.operations.includes("git.team.apps") ?? false,
-  repositories: grant?.repositories.kind ?? "all-team-repositories",
+  repositories: grant?.repositories.kind ?? "selected-repositories",
   names:
     grant?.repositories.kind === "selected-repositories"
-      ? grant.repositories.names.join(", ")
-      : "",
+      ? [...grant.repositories.names]
+      : [],
 });
 
 function grantEditorSchema(
   agentName: string,
   changePreset: (level: string) => void,
   readOperations: () => readonly Operation[],
+  repositoryChoices: readonly Readonly<{ name: string; label: string }>[],
 ) {
   return z
     .object({
+      confirmedNames: z.array(z.string()),
       operations: z.array(z.enum(OPERATIONS)).meta(
         field<readonly string[]>({
           label: "",
@@ -171,48 +184,63 @@ function grantEditorSchema(
             ),
           }),
         ),
-      names: z.string().meta(
-        field({
-          label: "Repository names (comma separated)",
+      names: z.array(z.string()).meta(
+        field<readonly string[]>({
+          label: "Select repositories",
+          kind: "checkboxes",
+          options: Object.fromEntries(
+            repositoryChoices.map(({ name, label }) => [name, { label }]),
+          ),
           when: (values) => values.repositories === "selected-repositories",
         }),
       ),
     })
-    .transform((values): Draft => ({
-      operations: values.publishApps
-        ? [...values.operations, "git.team.apps"]
-        : values.operations,
-      repositories:
-        values.repositories === "all-team-repositories"
-          ? { kind: "all-team-repositories" }
-          : {
-              kind: "selected-repositories",
-              names: values.names
-                .split(",")
-                .map((name) => name.trim())
-                .filter((name) => name.length > 0),
-            },
-    }));
+    .transform((values): Draft => {
+      const next = {
+        operations: values.publishApps
+          ? [...values.operations, "git.team.apps"]
+          : values.operations,
+        repositories:
+          values.repositories === "all-team-repositories"
+            ? { kind: "all-team-repositories" }
+            : { kind: "selected-repositories", names: values.names },
+      } satisfies Draft;
+      if (
+        values.repositories === "selected-repositories" &&
+        values.operations.includes("git.team.read") &&
+        values.operations.includes("git.team.write") &&
+        sameSelection(values.names, values.confirmedNames)
+      )
+        return { ...next, canonicalWrite: true };
+      return next;
+    });
 }
 
 /** One Agent's row of the `git.team` sheet. The owner's grant is the whole
- * authority; the Agent's Computer never holds a credential. */
+ * authority; the Computer's credential is invocation-local. */
 function AgentGrantRow({
   agent,
   grant,
   onSaved,
   isOwner,
   byAgent,
+  repositoryChoices,
 }: Readonly<{
   agent: AgentName;
   grant: GitGrant | undefined;
   byAgent: boolean;
+  repositoryChoices: readonly Readonly<{ name: string; label: string }>[];
   isOwner: boolean;
   onSaved: () => Promise<void>;
 }>) {
   const settings = useSettings();
   const [more, setMore] = useState(false);
-  const schema = grantEditorSchema(agent.name, changePreset, readOperations);
+  const schema = grantEditorSchema(
+    agent.name,
+    changePreset,
+    readOperations,
+    repositoryChoices,
+  );
   // Hub's program (Workers and DOM types) does not infer this form's values;
   // name its raw and parsed types instead.
   const model = useSchemaForm<
@@ -228,12 +256,16 @@ function AgentGrantRow({
           error: "Only a Team owner can change Team Git access.",
         };
       try {
-        await settings.run(connectionsActions.changeGitAccess, {
+        const command: z.output<
+          typeof connectionsActions.changeGitAccess.input
+        > = {
           agentId: agent.agentId,
           expectedVersion: grant?.version ?? null,
           operations: [...next.operations],
           repositories: next.repositories,
-        });
+        };
+        if (next.canonicalWrite === true) command.canonicalWrite = true;
+        await settings.run(connectionsActions.changeGitAccess, command);
       } catch (cause) {
         if (
           cause instanceof SettingsRefusal &&
@@ -242,7 +274,7 @@ function AgentGrantRow({
         )
           return {
             kind: "refused",
-            fields: { names: "Check the repository names and try again." },
+            fields: { names: "Refresh the repository list and try again." },
           };
         model.form.reset(editorValues(grant));
         if (!(cause instanceof SettingsRefusal))
@@ -308,6 +340,7 @@ function AgentGrantRow({
     const operations: Operation[] =
       level.data === "none" ? [] : ["git.team.list", "git.team.read"];
     if (level.data === "write") operations.push("git.team.write");
+    model.form.setFieldValue("confirmedNames", []);
     model.form.setFieldValue("operations", operations);
     if (level.data === "none") model.form.setFieldValue("publishApps", false);
     void model.submit();
@@ -385,6 +418,43 @@ function AgentGrantRow({
               names={["repositories", "names"]}
               disabled={pending}
             />
+            <label className="tourtois-team-git-publish">
+              <Checkbox
+                aria-label={
+                  "Allow " +
+                  agent.name +
+                  " to change selected repositories directly"
+                }
+                disabled={
+                  pending ||
+                  values.repositories !== "selected-repositories" ||
+                  values.names.length === 0 ||
+                  !values.operations.includes("git.team.read") ||
+                  !values.operations.includes("git.team.write")
+                }
+                checked={
+                  values.repositories === "selected-repositories" &&
+                  sameSelection(values.names, values.confirmedNames)
+                }
+                onChange={(event) => {
+                  model.form.setFieldValue(
+                    "confirmedNames",
+                    event.currentTarget.checked ? [...values.names] : [],
+                  );
+                }}
+              />
+              <span>
+                Allow {agent.name} to change selected repositories directly
+                <span className="tourtois-team-git-publish-hint">
+                  {" "}
+                  · changes the original repositories themselves, including
+                  main, without a person merging. Can replace history and delete
+                  branches. This does not allow approving or merging Changes.
+                  Requires selected repositories and Read + write. Confirm again
+                  when the selection changes, then Save.
+                </span>
+              </span>
+            </label>
           </Disclosure>
           {more ? (
             <FormFooter divider={false}>
@@ -438,6 +508,7 @@ export function TeamGitPermissions({
         agent={agent}
         isOwner={isOwner}
         byAgent={agentId !== undefined}
+        repositoryChoices={access.data?.repositories ?? []}
         grant={access.data?.grants.find(
           (grant) => grant.agentId === agent.agentId,
         )}

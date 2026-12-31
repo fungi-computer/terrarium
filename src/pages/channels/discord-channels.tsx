@@ -18,7 +18,8 @@ import {
   type SettingsDiscordSetup,
 } from "@fungi.computer/agar/settings/channels";
 import { OUTSIDE_INSTRUCTIONS_NOTICE } from "@fungi.computer/agar/settings";
-import { agentsKey, discordKey, listKey } from "./keys.js";
+import { agentsKey, creationAgentsKey, discordKey, listKey } from "./keys.js";
+import { ChannelAvailability } from "./channel-availability.js";
 import { ChannelAccess } from "./outside-access.js";
 import { DiscordAnswers, DiscordFollow } from "./discord-follow.js";
 
@@ -60,8 +61,8 @@ function DiscordBindingForm({
 }>) {
   const settings = useSettings();
   const agents = useQuery({
-    queryKey: agentsKey,
-    queryFn: () => settings.run(channelsActions.agents, {}),
+    queryKey: creationAgentsKey,
+    queryFn: () => settings.run(channelsActions.agents, { hosted: true }),
   });
   const cache = useQueryClient();
   const guilds = useMemo(
@@ -253,6 +254,7 @@ export function DiscordChannels({
         {saved.map((binding) => (
           <Fragment key={binding.bindingId}>
             <SettingsRow
+              detailWrap={binding.unavailableReason !== undefined}
               icon={
                 <span
                   className={`size-1.5 shrink-0 rounded-full ${binding.lifecycle === "active" ? "bg-success" : "bg-base-content/40"}`}
@@ -266,9 +268,12 @@ export function DiscordChannels({
                 "Discord"
               } / #${binding.selector.channelName ?? binding.selector.channelId}`}
               detail={
-                agents.data?.agents.find(
-                  (agent) => agent.agentId === binding.agentId,
-                )?.name ?? "Unavailable Agent"
+                <>
+                  {agents.data?.agents.find(
+                    (agent) => agent.agentId === binding.agentId,
+                  )?.name ?? "Unavailable Agent"}
+                  <ChannelAvailability binding={binding} />
+                </>
               }
               end={
                 // Takes its own line where the window is narrow.

@@ -20,14 +20,19 @@ export function websitePort(settings: Settings): WebsiteChannelsPort {
   return {
     scope: `settings:${settings.identity.scope}`,
     read: async () => {
-      const [list, { agents }] = await Promise.all([
+      const [list, { agents }, { agents: createAgents }] = await Promise.all([
         settings.run(channelsActions.list, {}),
         settings.run(channelsActions.agents, {}),
+        settings.run(
+          channelsActions.agents,
+          settings.identity.scope === "team" ? { hosted: true } : {},
+        ),
       ]);
       return {
         embedOrigin: list.embedOrigin,
         missing: list.missing ?? { host: "cloudflare", chat: [], check: [] },
         agents,
+        createAgents,
         sites: list.channels.flatMap(({ binding }) => {
           const site = websiteOf(binding);
           return site === null ? [] : [site];

@@ -1,5 +1,28 @@
 # @fungi.computer/terrarium
 
+## 0.10.0
+
+### Minor Changes
+
+- Changes since 0.9.0:
+
+  - fix(settings): warn that direct Git writes can replace history
+  - fix: keep saved channel refusal explanations readable
+  - fix: finish hosted channel choices and disclose saved refusals
+  - feat(bonsai): allow owner-consented direct Agent pushes
+  - fix(hub): discover selected Bonsai Git repositories
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.66.0
+  - @fungi.computer/nacre@0.28.3
+  - @fungi.computer/tourtois@0.60.3
+  - @fungi.computer/agar-browser@0.7.3
+  - @fungi.computer/parakeet@0.39.3
+
 ## 0.9.0
 
 ### Minor Changes

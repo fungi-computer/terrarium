@@ -27,6 +27,7 @@ import { agentsKey, listKey } from "./keys.js";
 import { WebsiteAssistant } from "./website-assistant.js";
 import { websiteOf, websitePort } from "./website-port.js";
 import { HostLink } from "../shared/host-link.js";
+import { ChannelAvailability } from "./channel-availability.js";
 import { ChannelAccess } from "./outside-access.js";
 
 function notifyDiscordFailure(message: string): void {
@@ -152,6 +153,14 @@ export function ChannelsPage({
           <WebsiteAssistant onCreated={done} onCancel={cancel} />
         ),
       })}
+      siteWarning={(site) => {
+        const channel = directory.data?.channels.find(
+          ({ binding }) => binding.bindingId === site.bindingId,
+        );
+        return channel?.binding.unavailableReason === undefined ? null : (
+          <ChannelAvailability binding={channel.binding} />
+        );
+      }}
       siteNotice={(site) => {
         const channel = directory.data?.channels.find(
           ({ binding }) => websiteOf(binding)?.bindingId === site.bindingId,
@@ -227,6 +236,13 @@ export function ChannelsPage({
                       <SettingsRow
                         key={binding.bindingId}
                         title={agentName}
+                        detailWrap={binding.unavailableReason !== undefined}
+                        detail={
+                          binding.unavailableReason ===
+                          undefined ? undefined : (
+                            <ChannelAvailability binding={binding} />
+                          )
+                        }
                         end={
                           <>
                             {provider === "event" ? (
