@@ -1,5 +1,23 @@
 # @fungi.computer/terrarium
 
+## 0.8.0
+
+### Minor Changes
+
+- Changes since 0.7.2:
+
+  - feat(nacre): offer and explain the guest-room channel choice
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.63.0
+  - @fungi.computer/nacre@0.27.0
+  - @fungi.computer/tourtois@0.59.3
+  - @fungi.computer/agar-browser@0.6.12
+  - @fungi.computer/parakeet@0.38.3
+
 ## 0.7.2
 
 ### Patch Changes
