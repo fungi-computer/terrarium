@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as z from "zod";
 import {
+  discordCallingDescription,
   channelsActions,
   type SettingsDiscordChannel,
 } from "@fungi.computer/agar/settings/channels";
@@ -105,9 +106,8 @@ export function DiscordFollow({
 }
 
 const approvals = z.enum(["required", "automatic"]);
-const triggers = z.enum(["questions", "every"]);
 
-/** The Team owner's two choices for a followed channel, one click each. */
+/** Approval is the owner's choice; channel kind determines when the bot is called. */
 export function DiscordAnswers({
   binding,
 }: Readonly<{ binding: SettingsDiscordChannel["binding"] }>) {
@@ -164,28 +164,12 @@ export function DiscordAnswers({
           description="Replies are posted without asking you."
         />
       </RadioGroup>
-      <RadioGroup
-        aria-label="Which messages get an answer"
-        orientation="horizontal"
-        disabled={choose.isPending}
-        value={follow.trigger ?? "questions"}
-        onValueChange={(value) => {
-          choose.mutate({ ...follow, trigger: triggers.parse(value) });
-        }}
-      >
-        <RadioGroupCard
-          value="questions"
-          density="compact"
-          title="Only questions and mentions"
-          description="Any message with a “?” (small talk too), an @mention of the bot or a reply to it. Replies to other people are left alone."
-        />
-        <RadioGroupCard
-          value="every"
-          density="compact"
-          title="Every message"
-          description="Every message is read and may get an answer. Each one uses credit."
-        />
-      </RadioGroup>
+      <p className="text-sm">
+        {discordCallingDescription(binding.selector.channelType)}
+      </p>
+      <p className="text-sm">
+        Strangers sharing a room can read one another’s files.
+      </p>
       {followAnswered === undefined ? null : (
         <p className="text-sm">
           {followAnswered === 1

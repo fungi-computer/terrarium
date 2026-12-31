@@ -5,9 +5,7 @@ import { FormFooter } from "@fungi.computer/caps/components/field";
 import { Select } from "@fungi.computer/caps/components/select";
 import {
   FormField,
-  FormFields,
   SchemaForm,
-  field,
   useSchemaForm,
 } from "@fungi.computer/caps/form";
 import {
@@ -15,7 +13,6 @@ import {
   SettingsGroup,
 } from "@fungi.computer/tourtois/settings-item";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo } from "react";
 import * as z from "zod";
 import { useSettings } from "../../settings.js";
 import { LoadState } from "../shared/load-state.js";
@@ -29,6 +26,7 @@ import {
 type Choice = z.output<typeof vaultActions.chooseAgentModel.input>;
 
 const hostDefault = "default";
+const priceNumber = new Intl.NumberFormat("en-US");
 
 /** What one Agent runs on now, in a few words. */
 function runsOn(
@@ -40,7 +38,12 @@ function runsOn(
   if (models === "missing" && choice?.keySource !== "byok")
     return "Not connected";
   if (choice === null) return "Unavailable";
-  if (choice.keySource === "byok" && key === undefined) return "Not connected";
+  if (
+    choice.keySource === "byok" &&
+    choice.keyId !== undefined &&
+    key === undefined
+  )
+    return "Not connected";
   const { providerId, modelId } = choice.model;
   const catalog = catalogs[providerId];
   const name =
@@ -54,7 +57,11 @@ function runsOn(
       : choice.retirement.reason === "retired"
         ? "replaces a model its provider retired"
         : "replaces a model that is no longer available";
-  return [name, key?.label, replaced]
+  return [
+    name,
+    choice.keySource === "platform" ? "Fungi · Team credit" : key?.label,
+    replaced,
+  ]
     .filter((part) => part !== undefined && part !== null)
     .join(" · ");
 }
@@ -80,7 +87,7 @@ export function AgentModels({ vault }: { vault: Vault }) {
   return (
     <SettingsGroup
       title="Agent models"
-      note="The model each Agent chats on, and the key it runs on."
+      note="The model each Agent chats on, and how it is paid for."
     >
       {data === undefined ? (
         <LoadState name="Agent models" query={models} />
@@ -130,34 +137,33 @@ function ChooseModel({
   saving: boolean;
   onChoose: (choice: Choice) => Promise<void>;
 }) {
-  const schema = useMemo(
-    () =>
-      z.object({
-        agentId: z.string().meta(
-          field({
-            label: "Agent",
-            kind: "select",
-            options: Object.fromEntries(
-              agents.map(({ agentId, name }) => [agentId, name]),
-            ),
-          }),
-        ),
-        source: z.string(),
-        modelId: z.string(),
-      }),
-    [agents],
-  );
+  const sourceOf = (agent: Models["agents"][number] | undefined) =>
+    agent?.inheritsDefault === true || agent?.choice == null
+      ? hostDefault
+      : agent.choice.keySource === "platform"
+        ? "@fungi/" + agent.choice.model.modelId
+        : (agent.choice.keyId ?? hostDefault);
+  const platform = catalogs["@fungi"] ?? [];
+  const schema = z.object({
+    agentId: z.string(),
+    source: z.string(),
+    modelId: z.string(),
+  });
   const model = useSchemaForm({
     schema,
     defaultValues: {
       agentId: agents[0]?.agentId ?? "",
-      source: keys[0]?.keyId ?? hostDefault,
-      modelId: "",
+      source: sourceOf(agents[0]),
+      modelId: agents[0]?.choice?.model.modelId ?? "",
     },
     onSubmit: async ({ agentId, source, modelId: picked }) => {
+      const hosted = platform.find(({ id }) => source === "@fungi/" + id);
       const key = keys.find(({ keyId }) => keyId === source);
-      if (source !== hostDefault && key === undefined)
-        return { kind: "refused", fields: { source: "Choose a stored key." } };
+      if (source !== hostDefault && key === undefined && hosted === undefined)
+        return {
+          kind: "refused",
+          fields: { source: "Choose a listed model or stored key." },
+        };
       const available = key === undefined ? [] : (catalogs[key.provider] ?? []);
       const modelId = picked || available.find(({ tools }) => tools)?.id;
       if (key !== undefined && !available.some(({ id }) => id === modelId))
@@ -169,13 +175,15 @@ function ChooseModel({
         await onChoose({
           agentId,
           model:
-            key === undefined
-              ? null
-              : {
-                  keyId: key.keyId,
-                  provider: key.provider,
-                  modelId: modelId ?? "",
-                },
+            hosted !== undefined
+              ? { provider: "@fungi", modelId: hosted.id }
+              : key === undefined
+                ? null
+                : {
+                    keyId: key.keyId,
+                    provider: key.provider,
+                    modelId: modelId ?? "",
+                  },
         });
         return { kind: "saved" };
       } catch {
@@ -200,8 +208,69 @@ function ChooseModel({
         </FormFooter>
       }
     >
-      <FormFields model={model} names={["agentId"]} />
-      <FormField form={model.form} name="source" label="Runs on">
+      <FormField form={model.form} name="agentId" label="Agent">
+        {(agent) => (
+          <Select
+            name="agentId"
+            value={agent.state.value}
+            onChange={(event) => {
+              const selected = agents.find(
+                ({ agentId }) => agentId === event.target.value,
+              );
+              agent.handleChange(event.target.value);
+              model.form.setFieldValue("source", sourceOf(selected));
+              model.form.setFieldValue(
+                "modelId",
+                selected?.choice?.model.modelId ?? "",
+              );
+            }}
+          >
+            {agents.map(({ agentId, name }) => (
+              <option key={agentId} value={agentId}>
+                {name}
+              </option>
+            ))}
+          </Select>
+        )}
+      </FormField>
+      <FormField
+        form={model.form}
+        name="source"
+        label="Runs on"
+        description={
+          platform.length === 0 ? undefined : (
+            <>
+              Fungi models use Team credit. Prices show input and output in USD
+              per million tokens.
+              <model.form.Subscribe selector={(state) => state.values.source}>
+                {(source) => {
+                  const hosted = platform.find(
+                    ({ id }) => source === "@fungi/" + id,
+                  );
+                  if (hosted === undefined) return null;
+                  const tier = hosted.tiers?.[0];
+                  return (
+                    <>
+                      {tier === undefined
+                        ? null
+                        : " Very long prompts above " +
+                          priceNumber.format(tier.inputTokensAbove) +
+                          " tokens cost " +
+                          priceNumber.format(tier.input / hosted.input) +
+                          "× the listed input price and " +
+                          priceNumber.format(tier.output / hosted.output) +
+                          "× the listed output price."}
+                      {
+                        " If this Agent answers people outside the Team, their questions use this model too on Team credit; the daily limit counts tokens, not dollars."
+                      }
+                    </>
+                  );
+                }}
+              </model.form.Subscribe>
+            </>
+          )
+        }
+      >
         {(source) => (
           <Select
             name="source"
@@ -212,6 +281,16 @@ function ChooseModel({
             }}
           >
             <option value={hostDefault}>{defaultText}</option>
+            {platform.map(({ id, name, input, output }) => (
+              <option key={id} value={"@fungi/" + id}>
+                {name +
+                  " · Fungi · $" +
+                  String(input) +
+                  " in / $" +
+                  String(output) +
+                  " out per 1M tokens"}
+              </option>
+            ))}
             {keys.map(({ keyId, label, provider }) => (
               <option key={keyId} value={keyId}>
                 {`${label} (${providers.find(({ id }) => id === provider)?.label ?? provider})`}
