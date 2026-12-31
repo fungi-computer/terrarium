@@ -1,5 +1,35 @@
 # @fungi.computer/terrarium
 
+## 0.7.0
+
+### Minor Changes
+
+- Changes since 0.6.4:
+
+  - fix(hub): preserve existing Discord connections in token setup
+  - feat(hub): finish token-only Discord owner window
+  - fix(media): preserve charge proof through host callers
+  - feat(discord): let the owner have a followed channel answer by itself
+  - feat(discord): make an approval show the question and always work or say why
+  - feat(discord): keep following behind a release switch that is off by default
+  - feat(discord): deliver each Team fact to its Gateway through TeamPost
+  - feat(channels): add owner-only Discord following controls
+  - fix(channels): keep the instructions notice out of the first Team page load
+  - fix(settings): warn about instructions where a Discord channel is connected
+  - feat(channels): choose outside access without private prompt context
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @fungi.computer/agar@0.62.0
+  - @fungi.computer/nacre@0.26.0
+  - @fungi.computer/parakeet@0.38.0
+  - @fungi.computer/tourtois@0.59.0
+  - @fungi.computer/agar-browser@0.6.10
+
 ## 0.6.4
 
 ### Patch Changes

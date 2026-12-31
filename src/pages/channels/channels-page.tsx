@@ -27,6 +27,7 @@ import { agentsKey, listKey } from "./keys.js";
 import { WebsiteAssistant } from "./website-assistant.js";
 import { websiteOf, websitePort } from "./website-port.js";
 import { HostLink } from "../shared/host-link.js";
+import { ChannelAccess } from "./outside-access.js";
 
 function notifyDiscordFailure(message: string): void {
   toast.error(message, { toasterId: WORKBENCH_NOTICES, closeButton: true });
@@ -46,7 +47,7 @@ const websiteCopy: WebsiteChannelsCopy = {
   visitors: (agentName) =>
     `A chat with ${agentName}. Visitors don’t sign in, and they see its replies. Team credit and message limits apply. A website spend cap applies only if you set one.`,
   reach: (agentName) =>
-    `The website reaches ${agentName} with that Agent’s tools and permissions. Manage tools on the Agent. The address list limits where the chat appears, not who can call it directly.`,
+    `New channels start with chat only. The owner can change outside access below to open ${agentName}’s tools. Existing channels keep their previous access until the owner chooses. The address list limits where the chat appears, not who can call it directly.`,
 };
 
 /** The same on an Oyster you run yourself: no Team credit, one owner. */
@@ -55,7 +56,7 @@ const ownWebsiteCopy: WebsiteChannelsCopy = {
   visitors: (agentName) =>
     `A chat with ${agentName}. Visitors don’t sign in, and they see its replies. Message limits apply to each visitor.`,
   reach: (agentName) =>
-    `Visitors talk to ${agentName} itself, with ${agentName}’s own tools and permissions. They cannot sign in to this Oyster or reach your account. The address list limits where the chat appears, not who can call it directly.`,
+    `New channels start with chat only. Change outside access below to open ${agentName}’s tools. Existing channels keep their previous access until you choose. The address list limits where the chat appears, not who can call it directly.`,
 };
 
 /** An Agent that has not yet received a website's settings says so, with a retry. */
@@ -158,6 +159,7 @@ export function ChannelsPage({
         if (channel === undefined) return null;
         return (
           <>
+            <ChannelAccess bindingId={site.bindingId} provider="web" />
             {channel.delivery === null ? null : (
               <DeliveryNotice
                 agentId={site.agentId}
@@ -178,7 +180,14 @@ export function ChannelsPage({
       {discord ? (
         <DiscordChannels result={discordResult} notify={notifyDiscordFailure} />
       ) : null}
-      {ownDiscord ? <OwnDiscordChannels port={ownDiscordPort} /> : null}
+      {ownDiscord ? (
+        <OwnDiscordChannels
+          port={ownDiscordPort}
+          bindingNotice={(binding) => (
+            <ChannelAccess bindingId={binding.bindingId} provider="discord" />
+          )}
+        />
+      ) : null}
       {directory.data && agents.data
         ? otherTypes.map((provider) => {
             const saved = directory.data.channels.filter(
@@ -220,6 +229,12 @@ export function ChannelsPage({
                         title={agentName}
                         end={
                           <>
+                            {provider === "event" ? (
+                              <ChannelAccess
+                                bindingId={binding.bindingId}
+                                provider="event"
+                              />
+                            ) : null}
                             <Status
                               appearance="chip"
                               size="compact"

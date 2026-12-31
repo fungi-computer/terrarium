@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as z from "zod";
 import { failureMessage } from "@fungi.computer/agar/errors";
@@ -17,7 +17,10 @@ import {
   type SettingsDiscordChannel,
   type SettingsDiscordSetup,
 } from "@fungi.computer/agar/settings/channels";
+import { OUTSIDE_INSTRUCTIONS_NOTICE } from "@fungi.computer/agar/settings";
 import { agentsKey, discordKey, listKey } from "./keys.js";
+import { ChannelAccess } from "./outside-access.js";
+import { DiscordAnswers, DiscordFollow } from "./discord-follow.js";
 
 const snowflake = z.string().regex(/^[0-9]{17,20}$/u, "Enter a Discord ID.");
 const callbackErrors = {
@@ -126,6 +129,7 @@ function DiscordBindingForm({
       model={model}
       footer={
         <FormFooter divider={false}>
+          <p className="text-sm">{OUTSIDE_INSTRUCTIONS_NOTICE}</p>
           <Button
             type="submit"
             disabled={guilds.length === 0 || !agents.data?.agents.length}
@@ -138,7 +142,7 @@ function DiscordBindingForm({
   );
 }
 
-/** The shared Fungi bot beside the saved channels; an own bot is set up by the host. */
+/** Hosted token-only setup follows its host switch; shared setup is separate. */
 export function DiscordChannels({
   result,
   notify,
@@ -198,8 +202,12 @@ export function DiscordChannels({
     mutationFn: (
       question:
         | typeof channelsActions.connectDiscord
-        | typeof channelsActions.connectOwnBot,
-    ) => settings.ask(question, {}),
+        | typeof channelsActions.connectOwnBot
+        | Readonly<{ bindingId: string }>,
+    ) =>
+      "bindingId" in question
+        ? settings.ask(channelsActions.disconnectDiscordBot, question)
+        : settings.ask(question, {}),
     onSuccess: async (answer) => {
       if (answer.outcome === "refused" || answer.outcome === "unconfirmed")
         notify(answer.reason);
@@ -226,51 +234,78 @@ export function DiscordChannels({
   return (
     <SettingsGroup
       title="Discord"
-      note="Let people in your server talk to a Team Agent. Use the Fungi bot or connect your own."
+      note="Let people in your server talk to a Team Agent. New channels start with chat only; change outside access after connecting. Existing channels keep their previous access until you choose."
       aside={
-        <Button
-          size="xs"
-          disabled={ask.isPending}
-          onClick={() => {
-            ask.mutate(channelsActions.connectDiscord);
-          }}
-        >
-          Add to Discord
-        </Button>
+        data.applicationId === undefined ? undefined : (
+          <Button
+            size="xs"
+            disabled={ask.isPending}
+            onClick={() => {
+              ask.mutate(channelsActions.connectDiscord);
+            }}
+          >
+            Add to Discord
+          </Button>
+        )
       }
     >
       <DataList density="compact" aria-label="Saved Discord channels">
         {saved.map((binding) => (
-          <SettingsRow
-            key={binding.bindingId}
-            icon={
-              <span
-                className={`size-1.5 shrink-0 rounded-full ${binding.lifecycle === "active" ? "bg-success" : "bg-base-content/40"}`}
-              />
-            }
-            title={`${
-              data.installations.find(
-                (guild) => guild.guildId === binding.selector.guildId,
-              )?.name ?? "Discord"
-            } / #${binding.selector.channelId}`}
-            detail={
-              agents.data?.agents.find(
-                (agent) => agent.agentId === binding.agentId,
-              )?.name ?? "Unavailable Agent"
-            }
-            end={
-              <Button
-                size="xs"
-                variant="outline"
-                disabled={pause.isPending}
-                onClick={() => {
-                  pause.mutate(binding);
-                }}
-              >
-                {binding.lifecycle === "active" ? "Pause" : "Resume"}
-              </Button>
-            }
-          />
+          <Fragment key={binding.bindingId}>
+            <SettingsRow
+              icon={
+                <span
+                  className={`size-1.5 shrink-0 rounded-full ${binding.lifecycle === "active" ? "bg-success" : "bg-base-content/40"}`}
+                />
+              }
+              title={`${binding.selector.botName ? `${binding.selector.botName} · ` : ""}${
+                binding.selector.guildName ??
+                data.installations.find(
+                  (guild) => guild.guildId === binding.selector.guildId,
+                )?.name ??
+                "Discord"
+              } / #${binding.selector.channelName ?? binding.selector.channelId}`}
+              detail={
+                agents.data?.agents.find(
+                  (agent) => agent.agentId === binding.agentId,
+                )?.name ?? "Unavailable Agent"
+              }
+              end={
+                // Takes its own line where the window is narrow.
+                <span className="tourtois-settings-row-form">
+                  {data.following ? <DiscordFollow binding={binding} /> : null}
+                  <ChannelAccess
+                    bindingId={binding.bindingId}
+                    provider="discord"
+                  />
+                  {!data.following ||
+                  binding.selector.applicationId === undefined ? null : (
+                    <Button
+                      size="xs"
+                      variant="ghost-destructive"
+                      disabled={ask.isPending}
+                      onClick={() => {
+                        ask.mutate({ bindingId: binding.bindingId });
+                      }}
+                    >
+                      Remove
+                    </Button>
+                  )}
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    disabled={pause.isPending}
+                    onClick={() => {
+                      pause.mutate(binding);
+                    }}
+                  >
+                    {binding.lifecycle === "active" ? "Pause" : "Resume"}
+                  </Button>
+                </span>
+              }
+            />
+            {data.following ? <DiscordAnswers binding={binding} /> : null}
+          </Fragment>
         ))}
       </DataList>
       <div className="tourtois-settings-group-body flex flex-wrap gap-sm">
@@ -285,16 +320,18 @@ export function DiscordChannels({
             Connect a channel
           </Button>
         ) : null}
-        <Button
-          size="xs"
-          variant="outline"
-          disabled={ask.isPending}
-          onClick={() => {
-            ask.mutate(channelsActions.connectOwnBot);
-          }}
-        >
-          Use your own bot
-        </Button>
+        {!data.following ? null : (
+          <Button
+            size="xs"
+            variant="outline"
+            disabled={ask.isPending}
+            onClick={() => {
+              ask.mutate(channelsActions.connectOwnBot);
+            }}
+          >
+            Use your own bot
+          </Button>
+        )}
       </div>
       {connecting && shared ? (
         <DiscordBindingForm

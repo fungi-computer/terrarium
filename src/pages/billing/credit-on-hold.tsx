@@ -103,7 +103,7 @@ export function CreditOnHoldCard({ credit }: { credit: Credit }) {
           <time dateTime={new Date(video.releaseAt).toISOString()}>
             {holdReleaseTime(video.releaseAt)}
           </time>
-          . You won’t be charged for failed videos. Stopped videos are charged
+          . Videos that fail without a stop are free. Stopped videos are charged
           only for verified usage at their original price.
         </p>
       )}
