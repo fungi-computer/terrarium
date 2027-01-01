@@ -1,5 +1,12 @@
 # @fungi.computer/terrarium
 
+## 0.11.2
+
+### Patch Changes
+
+- @fungi.computer/tourtois@0.60.8
+  - @fungi.computer/parakeet@0.39.8
+
 ## 0.11.1
 
 ### Patch Changes
