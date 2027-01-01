@@ -39,7 +39,47 @@ export function ChannelAccess({
     settings.identity.role !== "Owner" ||
     !settings.offers(channelsActions.outsideAccess)
   )
-    return null;
+    return provider === "discord" ? (
+      <DiscordPeople bindingId={bindingId} />
+    ) : null;
+  return (
+    <>
+      {provider === "discord" ? <DiscordPeople bindingId={bindingId} /> : null}
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={ask.isPending}
+        onClick={() => {
+          ask.mutate();
+        }}
+      >
+        Change outside access
+      </Button>
+    </>
+  );
+}
+
+/** Unlike outside tool ceilings, person policy belongs to every current channel manager. */
+function DiscordPeople({ bindingId }: Readonly<{ bindingId: string }>) {
+  const settings = useSettings();
+  const ask = useMutation({
+    mutationFn: () =>
+      settings.ask(channelsActions.discordPeople, { bindingId }),
+    onSuccess: (answer) => {
+      if (answer.outcome === "refused" || answer.outcome === "unconfirmed")
+        toast.error(answer.reason, {
+          toasterId: WORKBENCH_NOTICES,
+          closeButton: true,
+        });
+    },
+    onError: (cause) => {
+      toast.error(failureMessage("Couldn't open Discord people", cause), {
+        toasterId: WORKBENCH_NOTICES,
+        closeButton: true,
+      });
+    },
+  });
+  if (!settings.offers(channelsActions.discordPeople)) return null;
   return (
     <Button
       size="sm"
@@ -49,7 +89,7 @@ export function ChannelAccess({
         ask.mutate();
       }}
     >
-      Change outside access
+      Block or unblock people
     </Button>
   );
 }

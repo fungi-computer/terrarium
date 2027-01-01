@@ -90,6 +90,11 @@ function OfferRow({
 function PackRow({ pack, owner }: { pack: Pack; owner: boolean }) {
   const settings = useSettings();
   const cache = useQueryClient();
+  const undo = useBillingQuestion(
+    billingActions.undoSitePack,
+    "The Site pack couldn't be returned",
+    "Site pack returned. The credit goes back to where it came from. Monthly credit that has already expired doesn't come back.",
+  );
   const renew = useMutation({
     mutationFn: (renews: boolean) =>
       settings.run(
@@ -115,21 +120,51 @@ function PackRow({ pack, owner }: { pack: Pack; owner: boolean }) {
             {" · "}
             {pack.renews ? "renews" : "ends"} {day.format(pack.paidUntil)}
           </span>
+          {pack.returning === true ? (
+            <span className="billing-quiet">
+              {" · "}Return pending; renewal is paused.
+            </span>
+          ) : null}
         </>
       }
     >
       {owner ? (
-        <Button
-          size="xs"
-          variant="outline"
-          aria-label={`${action}: ${packName(pack)}`}
-          loading={renew.isPending}
-          onClick={() => {
-            renew.mutate(!pack.renews);
-          }}
-        >
-          {action}
-        </Button>
+        <>
+          {pack.undoAvailable === true || pack.returning === true ? (
+            <>
+              <span className="billing-quiet">
+                You can return a Site pack within 14 days of paying for its
+                latest month, once per pack, as long as your Sites still fit
+                without it. The credit goes back to where it came from. Monthly
+                credit that has already expired doesn't come back.
+              </span>
+              <Button
+                size="xs"
+                variant="outline"
+                aria-label={`${pack.returning ? "Finish return" : "Return this pack"}: ${packName(pack)}`}
+                loading={undo.isPending}
+                disabled={renew.isPending}
+                onClick={() => {
+                  undo.mutate({ id: pack.id });
+                }}
+              >
+                {pack.returning ? "Finish return" : "Return this pack"}
+              </Button>
+            </>
+          ) : null}
+          <Button
+            size="xs"
+            variant="outline"
+            aria-label={`${action}: ${packName(pack)}`}
+            loading={renew.isPending}
+            disabled={undo.isPending || pack.returning === true}
+            onClick={() => {
+              renew.mutate(!pack.renews);
+            }}
+          >
+            {action}
+          </Button>
+        </>
       ) : null}
     </BillingRow>
   );

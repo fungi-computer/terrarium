@@ -1,5 +1,24 @@
 # @fungi.computer/terrarium
 
+## 0.11.0
+
+### Minor Changes
+
+- Changes since 0.10.2:
+
+  - fix(discord): let channel managers block people
+  - fix(billing): preserve owner intent and readable return history
+  - feat(billing): return the latest paid month of a Site pack
+
+### Patch Changes
+
+- Updated dependencies
+  - @fungi.computer/agar@0.68.0
+  - @fungi.computer/tourtois@0.60.6
+  - @fungi.computer/agar-browser@0.7.6
+  - @fungi.computer/nacre@0.28.6
+  - @fungi.computer/parakeet@0.39.6
+
 ## 0.10.2
 
 ### Patch Changes

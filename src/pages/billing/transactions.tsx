@@ -14,9 +14,8 @@ import { grantNames, useGrants } from "./credit-rows.js";
 import { centsMoney, units, usdOf } from "./money.js";
 import { billingKey } from "./queries.js";
 
-type Transaction = z.output<
-  typeof billingActions.transactions.output
->["transactions"][number];
+type Transaction = z.output<typeof billingActions.transactions.output>[
+  "transactions" | "sitePackReturns"][number];
 
 /** A line of the table; one of usage names everything known of its day. */
 type Line = Omit<Transaction, "used"> & Readonly<{ used: readonly string[] }>;
@@ -28,6 +27,7 @@ const transactionKinds = {
   included_credit: { label: "Included credit", sign: "+" },
   metered_usage: { label: "Usage", sign: "−" },
   site_pack: { label: "Site pack", sign: "−" },
+  site_pack_return: { label: "Site pack returned", sign: "+" },
   site_domain: { label: "Own domain", sign: "−" },
   credit_refund: { label: "Refund", sign: "−" },
   credit_disputed: { label: "On hold", sign: "−" },
@@ -175,7 +175,11 @@ export function TransactionsCard() {
   });
   const grants = useGrants().data?.grants;
   const transactions = dailyUsage(
-    history.data?.pages.flatMap((page) => page.transactions) ?? [],
+    history.data?.pages.flatMap((page) =>
+      [...page.transactions, ...page.sitePackReturns].sort(
+        (left, right) => right.at - left.at,
+      ),
+    ) ?? [],
   );
   return (
     <BillingCard title="Transactions">

@@ -245,10 +245,10 @@ export function ChannelsPage({
                         }
                         end={
                           <>
-                            {provider === "event" ? (
+                            {provider === "event" || provider === "discord" ? (
                               <ChannelAccess
                                 bindingId={binding.bindingId}
-                                provider="event"
+                                provider={provider}
                               />
                             ) : null}
                             <Status
