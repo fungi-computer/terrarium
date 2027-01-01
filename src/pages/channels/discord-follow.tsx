@@ -18,8 +18,6 @@ import { listKey } from "./keys.js";
 
 const labels = {
   off: "Following off",
-  "notice-pending": "Reading notice pending — intake off",
-  "notice-failed": "Reading notice failed — check following before retrying",
   connecting: "Connecting — message content not yet confirmed",
   connected: "Reading selected channel",
   disconnected: "Disconnected",
@@ -31,8 +29,6 @@ const labels = {
 const halted = {
   team_suspended: "Team suspended, not answering",
   no_credit: "No credit, not answering",
-  daily_limit:
-    "Daily answer limit reached; new questions are paused until a place opens in the next 24 hours.",
 };
 
 /** What the row says now: why it is silent, or how the channel stands. */
@@ -133,7 +129,7 @@ export function DiscordAnswers({
       await cache.invalidateQueries({ queryKey: listKey });
     },
   });
-  const { follow, followAnswered } = binding;
+  const { follow } = binding;
   if (
     follow?.enabled !== true ||
     settings.identity.role !== "Owner" ||
@@ -170,14 +166,6 @@ export function DiscordAnswers({
       <p className="text-sm">
         Strangers sharing a room can read one another’s files.
       </p>
-      {followAnswered === undefined ? null : (
-        <p className="text-sm">
-          {followAnswered === 1
-            ? "1 reply posted"
-            : `${String(followAnswered)} replies posted`}{" "}
-          in the last 24 hours.
-        </p>
-      )}
     </div>
   );
 }
