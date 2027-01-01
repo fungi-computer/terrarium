@@ -227,10 +227,20 @@ export function DiscordChannels({
   const shared = data.installations.some(
     (guild) => guild.applicationId === data.applicationId,
   );
-  const saved = (directory.data?.channels ?? []).flatMap(({ binding }) =>
-    binding.selector.provider === "discord"
-      ? [{ ...binding, selector: binding.selector }]
-      : [],
+  const saved = (directory.data?.channels ?? []).flatMap(
+    ({ binding, guestRoom }) =>
+      binding.selector.provider === "discord"
+        ? [
+            {
+              ...binding,
+              selector: binding.selector,
+              tokenLimitReached:
+                guestRoom?.tokensToday !== undefined &&
+                binding.spend !== undefined &&
+                guestRoom.tokensToday >= binding.spend.tokensPerDay,
+            },
+          ]
+        : [],
   );
   return (
     <SettingsGroup
@@ -254,7 +264,10 @@ export function DiscordChannels({
         {saved.map((binding) => (
           <Fragment key={binding.bindingId}>
             <SettingsRow
-              detailWrap={binding.unavailableReason !== undefined}
+              detailWrap={
+                binding.unavailableReason !== undefined ||
+                binding.tokenLimitReached
+              }
               icon={
                 <span
                   className={`size-1.5 shrink-0 rounded-full ${binding.lifecycle === "active" ? "bg-success" : "bg-base-content/40"}`}
@@ -273,6 +286,11 @@ export function DiscordChannels({
                     (agent) => agent.agentId === binding.agentId,
                   )?.name ?? "Unavailable Agent"}
                   <ChannelAvailability binding={binding} />
+                  {binding.tokenLimitReached ? (
+                    <span role="status" className="block">
+                      Token limit reached for today.
+                    </span>
+                  ) : null}
                 </>
               }
               end={

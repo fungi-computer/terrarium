@@ -1,5 +1,15 @@
 # @fungi.computer/terrarium
 
+## 0.11.7
+
+### Patch Changes
+
+- Changes since 0.11.6:
+
+  - fix(discord): explain channel limits per person and classify room images
+
+- @fungi.computer/tourtois@0.60.12
+
 ## 0.11.6
 
 ### Patch Changes
