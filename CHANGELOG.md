@@ -1,5 +1,17 @@
 # @fungi.computer/terrarium
 
+## 0.11.11
+
+### Patch Changes
+
+- Changes since 0.11.10:
+
+  - fix(keys): let an owner's Full access key fit the declared grant vocabulary
+
+- @fungi.computer/tourtois@0.60.16
+  - @fungi.computer/nacre@0.28.11
+  - @fungi.computer/agar-browser@0.7.10
+
 ## 0.11.10
 
 ### Patch Changes

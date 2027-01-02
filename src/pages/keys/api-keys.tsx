@@ -118,6 +118,13 @@ export function ApiKeys() {
         title="API keys"
         intro="Anyone holding a key can act with your access, within what you choose here, until it expires or you revoke it."
       />
+      <div role="note" className="tourtois-settings-notice">
+        <p>
+          If you created a key but never saw its secret, it may still be saved.
+          Find it in this list and revoke it before creating another. Secrets
+          are shown only once and cannot be retrieved later.
+        </p>
+      </div>
       {open === null ? null : (
         <div role="status" className="tourtois-settings-notice">
           <p>{open.words}</p>
